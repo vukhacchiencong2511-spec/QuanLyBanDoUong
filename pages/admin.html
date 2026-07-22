@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Water Sales Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f9fafb;
+            min-height: 100vh;
+        }
+
+        header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .logo::before {
+            content: "💧";
+            margin-right: 10px;
+            font-size: 28px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            background: #dc2626;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #b91c1c;
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            gap: 30px;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 20px;
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 15px;
+            color: #374151;
+            font-size: 18px;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 12px 16px;
+            color: #6b7280;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: #f3f4f6;
+            color: #2563eb;
+        }
+
+        .nav-item.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .main-content {
+            flex: 1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .content-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .content-card h3 {
+            margin-bottom: 20px;
+            color: #374151;
+            font-size: 20px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .table th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .table tr:hover {
+            background: #f9fafb;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-confirmed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .back-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .admin-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                margin-bottom: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">
+        ← Trang chủ
+    </a>
+
+    <header>
+        <div class="header-content">
+            <a href="index.html" class="logo">WaterStore Admin</a>
+            
+            <div class="user-info">
+                <span id="userName">Admin</span>
+                <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="admin-container">
+        <aside class="sidebar">
+            <h3>📋 Menu</h3>
+            <a href="#dashboard" class="nav-item active" onclick="showSection('dashboard')">
+                📊 Tổng quan
+            </a>
+            <a href="#orders" class="nav-item" onclick="showSection('orders')">
+                🛒 Đơn hàng
+            </a>
+            <a href="#products" class="nav-item" onclick="showSection('products')">
+                📦 Sản phẩm
+            </a>
+            <a href="#customers" class="nav-item" onclick="showSection('customers')">
+                👥 Khách hàng
+            </a>
+        </aside>
+
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🛒</div>
+                        <div class="stat-number" id="totalOrders">0</div>
+                        <div class="stat-label">Tổng đơn hàng</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-number" id="totalRevenue">0 VNĐ</div>
+                        <div class="stat-label">Doanh thu</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-number" id="totalCustomers">0</div>
+                        <div class="stat-label">Khách hàng</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-number" id="totalProducts">0</div>
+                        <div class="stat-label">Sản phẩm</div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <h3>⚡ Thao tác nhanh</h3>
+                    <div class="quick-actions">
+                        <button class="btn btn-primary" onclick="showAddProductModal()">
+                            ➕ Thêm sản phẩm
+                        </button>
+                        <button class="btn btn-secondary" onclick="showSection('orders')">
+                            📋 Xem đơn hàng
+                        </button>
+                        <button class="btn btn-secondary" onclick="showSection('customers')">
+                            👥 Quản lý khách hàng
+                        </button>
+                        <button class="btn btn-success" onclick="exportData()">
+                            📊 Báo cáo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Section -->
+            <div id="orders-section" class="section" style="display: none;">
+                <div class="content-card">
+                    <h3>🛒 Quản lý đơn hàng</h3>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Khách hàng</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày đặt</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTable">
+                            <!-- Orders will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Products Section -->
+            <div id="products-section" class="section" style="display: none;">
+                <div class="content-card">
+                    <h3>📦 Quản lý sản phẩm</h3>
+                    <button class="btn btn-primary" onclick="showAddProductModal()" style="margin-bottom: 20px;">
+                        ➕ Thêm sản phẩm mới
+                    </button>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Danh mục</th>
+                                <th>Giá</th>
+                                <th>Tồn kho</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTable">
+                            <!-- Products will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Customers Section -->
+            <div id="customers-section" class="section" style="display: none;">
+                <div class="content-card">
+                    <h3>👥 Quản lý khách hàng</h3>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên</th>
+                                <th>Email</th>
+                                <th>Điện thoại</th>
+                                <th>Vai trò</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTable">
+                            <!-- Customers will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="addProductModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 500px;">
+            <h3 style="margin-bottom: 20px;">➕ Thêm sản phẩm mới</h3>
+            <form onsubmit="addProduct(event)">
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 500;">Tên sản phẩm *</label>
+                    <input type="text" id="productName" required style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 500;">Mô tả</label>
+                    <textarea id="productDescription" rows="3" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px;"></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Giá *</label>
+                        <input type="number" id="productPrice" required style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Dung tích (ml) *</label>
+                        <input type="number" id="productVolume" required style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Danh mục *</label>
+                        <select id="productCategory" required style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                            <option value="">Chọn danh mục</option>
+                            <option value="Mineral Water">Nước khoáng</option>
+                            <option value="Purified Water">Nước tinh khiết</option>
+                            <option value="Sparkling Water">Nước có ga</option>
+                            <option value="Alkaline Water">Nước kiềm</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Số lượng tồn</label>
+                        <input type="number" id="productStock" value="0" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="hideAddProductModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Thêm sản phẩm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let user = null;
+        let orders = [];
+        let products = [];
+
+        // Load user data and check authentication
+        window.addEventListener('load', () => {
+            const token = localStorage.getItem('token');
+            const userData = localStorage.getItem('user');
+            
+            if (!token || !userData) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            user = JSON.parse(userData);
+            if (user.role !== 'admin') {
+                window.location.href = 'products.html';
+                return;
+            }
+            
+            document.getElementById('userName').textContent = user.full_name;
+            loadData();
+        });
+
+        async function loadData() {
+            try {
+                // Load orders
+                const ordersResponse = await fetch('/api/orders', {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                const ordersData = await ordersResponse.json();
+                orders = ordersData.orders || [];
+
+                // Load products
+                const productsResponse = await fetch('/api/products');
+                const productsData = await productsResponse.json();
+                products = productsData.products || [];
+
+                updateDashboard();
+                updateOrdersTable();
+                updateProductsTable();
+                updateCustomersTable();
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        function updateDashboard() {
+            // Calculate stats
+            const totalOrders = orders.length;
+            const totalRevenue = orders
+                .filter(order => order.status === 'completed')
+                .reduce((sum, order) => sum + order.total_amount, 0);
+            const totalCustomers = [...new Set(orders.map(order => order.user_id))].length;
+            const totalProducts = products.length;
+
+            // Update UI
+            document.getElementById('totalOrders').textContent = totalOrders;
+            document.getElementById('totalRevenue').textContent = formatPrice(totalRevenue);
+            document.getElementById('totalCustomers').textContent = totalCustomers;
+            document.getElementById('totalProducts').textContent = totalProducts;
+        }
+
+        function updateOrdersTable() {
+            const tbody = document.getElementById('ordersTable');
+            tbody.innerHTML = orders.map(order => `
+                <tr>
+                    <td>${order.id}</td>
+                    <td>${order.customer_name || 'Customer ' + order.user_id}</td>
+                    <td>${formatPrice(order.total_amount)}</td>
+                    <td><span class="status-badge status-${order.status}">${getStatusText(order.status)}</span></td>
+                    <td>${new Date(order.order_date).toLocaleDateString('vi-VN')}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="viewOrder(${order.id})">Xem</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateProductsTable() {
+            const tbody = document.getElementById('productsTable');
+            tbody.innerHTML = products.map(product => `
+                <tr>
+                    <td>${product.id}</td>
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>${formatPrice(product.price)}</td>
+                    <td>${product.stock_quantity}</td>
+                    <td><span class="status-badge ${product.is_available ? 'status-confirmed' : 'status-cancelled'}">${product.is_available ? 'Có sẵn' : 'Hết hàng'}</span></td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="editProduct(${product.id})">Sửa</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateCustomersTable() {
+            const tbody = document.getElementById('customersTable');
+            const customers = [...new Set(orders.map(order => ({
+                id: order.user_id,
+                name: order.customer_name || 'Customer ' + order.user_id,
+                email: 'customer' + order.user_id + '@example.com',
+                phone: '0123456789',
+                role: 'customer',
+                status: 'active'
+            })))];
+            
+            tbody.innerHTML = customers.map(customer => `
+                <tr>
+                    <td>${customer.id}</td>
+                    <td>${customer.name}</td>
+                    <td>${customer.email}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.role}</td>
+                    <td><span class="status-badge status-confirmed">${customer.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').style.display = 'block';
+            
+            // Add active class to clicked nav item
+            event.target.classList.add('active');
+        }
+
+        function showAddProductModal() {
+            document.getElementById('addProductModal').style.display = 'flex';
+        }
+
+        function hideAddProductModal() {
+            document.getElementById('addProductModal').style.display = 'none';
+            // Clear form
+            document.getElementById('productName').value = '';
+            document.getElementById('productDescription').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productVolume').value = '';
+            document.getElementById('productCategory').value = '';
+            document.getElementById('productStock').value = '0';
+        }
+
+        async function addProduct(event) {
+            event.preventDefault();
+            
+            const productData = {
+                name: document.getElementById('productName').value,
+                description: document.getElementById('productDescription').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                volume_ml: parseInt(document.getElementById('productVolume').value),
+                category: document.getElementById('productCategory').value,
+                stock_quantity: parseInt(document.getElementById('productStock').value),
+                is_available: true
+            };
+            
+            try {
+                const response = await fetch('/api/products', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(productData)
+                });
+                
+                if (response.ok) {
+                    alert('Thêm sản phẩm thành công!');
+                    hideAddProductModal();
+                    loadData(); // Reload data
+                } else {
+                    alert('Thêm sản phẩm thất bại!');
+                }
+            } catch (error) {
+                alert('Lỗi kết nối!');
+            }
+        }
+
+        function viewOrder(orderId) {
+            alert('Xem chi tiết đơn hàng #' + orderId);
+        }
+
+        function editProduct(productId) {
+            alert('Sửa sản phẩm #' + productId);
+        }
+
+        function exportData() {
+            alert('Xuất báo cáo dữ liệu!');
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        function formatPrice(price) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(price);
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': 'Chờ xử lý',
+                'confirmed': 'Đã xác nhận',
+                'preparing': 'Đang chuẩn bị',
+                'delivering': 'Đang giao hàng',
+                'completed': 'Hoàn thành',
+                'cancelled': 'Đã hủy'
+            };
+            return statusMap[status] || status;
+        }
+    </script>
+</body>
+</html>

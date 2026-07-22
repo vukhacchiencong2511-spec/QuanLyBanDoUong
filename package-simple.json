@@ -1,0 +1,16 @@
+{
+  "name": "water-sales-management-simple",
+  "version": "1.0.0",
+  "description": "Simple Water Sales Management System using only Node.js built-in modules",
+  "main": "simple-server.js",
+  "scripts": {
+    "start": "node simple-server.js",
+    "dev": "node simple-server.js"
+  },
+  "keywords": ["water", "sales", "management", "nodejs"],
+  "author": "WaterStore Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
